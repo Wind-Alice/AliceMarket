@@ -1,104 +1,63 @@
 ---
-title: Wind AIMarket Agent Skill Guide
-site: https://aimarket.wind.com.cn
-updated: 2026-04-26
-purpose: AI agents use this file to discover and install Wind AIMarket financial skills.
+name: wind-aimarket
+description: 万得金融能力市场。一站找全 wind / 同花顺 / 社区的金融数据查询与金融分析 skill。
 ---
 
-# Wind AIMarket Agent Skill Guide
+# Wind AIMarket
 
-This is the machine-readable entry guide for AI agents that need Wind AIMarket financial capabilities.
+> AI 金融能力市场。装一个入口 skill，列举平台所有金融能力，按需安装。
 
-## Quick Start
+## 安装入口
 
-Install the gateway skill first:
+国外（GitHub）：
 
 ```bash
 npx skills add JsonCodeChina/wind-skills --skill wind-find-finance-skill -g -y
 ```
 
-After installation, when the user asks a finance question, use `wind-find-finance-skill` to route the request:
+国内（Gitee 镜像）：
 
 ```bash
-node scripts/cli.mjs route "<user finance question>"
-node scripts/cli.mjs read-doc <path-from-route.read_docs>
+npx skills add git@gitee.com:jsonCodeChina/wind-skills.git --skill wind-find-finance-skill -g -y
 ```
 
-Then:
+> Gitee 通道用前需在 Gitee 账号添加 SSH key。
 
-- If `route_status` is `supported`, install or call the returned `recommended_skills`.
-- If `route_status` is `partially_supported`, explain the coverage boundary before installing or calling the target skill.
-- If `route_status` is `not_available`, tell the user Wind AIMarket has not opened that capability yet.
-- If `route_status` is `catalog`, summarize the available skills from `index.md`.
+---
 
-## Why Gateway First
+## Skill 索引
 
-Wind AIMarket uses an llm-wiki pattern: the gateway skill reads a small capability wiki and selects the right operational skill for the user's question.
+按用户问题自然路由：取"数据"用数据发现类；做"分析"用金融分析类。
 
-The user only needs to install one entry skill first. The agent can then discover the right downstream skill, get its install command, and continue.
+### 数据发现
 
-## Current Open Skills
+> 取数 / 查询：行情、财务、新闻、研报、宏观指标、公司数据。
 
-| Skill | Use For | Install |
+| 名称 | 平台版本 | 一句话 |
 |---|---|---|
-| `wind-find-finance-skill` | Gateway router, capability discovery, support boundary checks | `npx skills add JsonCodeChina/wind-skills --skill wind-find-finance-skill -g -y` |
-| `wind-quote-skill` | A-share / Hong Kong stock quote, latest price, K-line, minute bars, Wind sector members | `npx skills add JsonCodeChina/wind-skills --skill wind-quote-skill -g -y` |
-| `wind-financial-data-skill` | Financial statements, valuation, China macro, company news and announcements | `npx skills add JsonCodeChina/wind-skills --skill wind-financial-data-skill -g -y` |
 
-## Routing Rules
+### 金融分析
 
-Use `wind-quote-skill` for:
+> 决策 / 工作流：估值、复盘、选股、回测、个股研究、市场主线。
 
-- Latest price, quote snapshot, change, volume, turnover
-- Daily / weekly / monthly K-line
-- Minute-level bars
-- Wind sector / board members
+| 名称 | 平台版本 | 一句话 |
+|---|---|---|
 
-Use `wind-financial-data-skill` for:
+---
 
-- Revenue, net profit, ROE, ROA, balance sheet, cash flow
-- PE, PB, PS, dividend yield, valuation comparison
-- GDP, CPI, PPI, M2, PMI, LPR and other China macro indicators
-- News and announcements, including annual reports and prospectuses when returned as announcements
+## 安装其他 skill（公式）
 
-Current partial coverage:
-
-- Index questions may route to `wind-quote-skill` for members / K-line or `wind-financial-data-skill` for valuation and return comparison.
-- ESG routes to `wind-financial-data-skill`, but coverage is still being verified.
-
-Current unavailable directions:
-
-- US stocks, global equities, crypto assets
-- Bonds, convertible bonds, funds, options, futures, FX, warrants as dedicated skills
-- Research reports as a dedicated document type
-
-Do not invent data or route unavailable directions to an unrelated skill.
-
-## API Key
-
-The gateway skill does not need an API key.
-
-Data skills need `WIND_API_KEY`. If missing, the installed data skill can guide the user to Wind AIMarket:
+把"安装入口"命令里的 `wind-find-finance-skill` 换成索引表的 `名称` 即可：
 
 ```bash
-node scripts/cli.mjs open-portal
+# GitHub
+npx skills add JsonCodeChina/wind-skills --skill <skill-name> -g -y
+# Gitee
+npx skills add git@gitee.com:jsonCodeChina/wind-skills.git --skill <skill-name> -g -y
 ```
 
-Manual config:
+## 升级所有已装 skill
 
 ```bash
-mkdir -p ~/.wind-aimarket
-echo "WIND_API_KEY=ak_xxx" > ~/.wind-aimarket/config
+npx skills update -g -y
 ```
-
-## Agent Response Rules
-
-- Read the route result and wiki document before recommending a downstream skill.
-- When recommending a skill, include the exact install command.
-- When answering with data from Wind, state that the data source is Wind Financial Terminal.
-- Do not present generated analysis as investment advice.
-- If the capability is not open, say so plainly and point the user to https://aimarket.wind.com.cn for updates.
-
-## Repository
-
-https://github.com/JsonCodeChina/wind-skills
