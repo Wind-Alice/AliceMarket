@@ -3,6 +3,8 @@
  * Sourced from uuid package to avoid ESM/resolve issues with Webpack 4.
  */
 
+import { randomFillSync } from 'node:crypto';
+
 const byteToHex = [];
 for (let i = 0; i < 256; i += 1) {
   byteToHex.push((i + 0x100).toString(16).slice(1));
@@ -33,19 +35,10 @@ function unsafeStringify(arr, offset = 0) {
   ).toLowerCase();
 }
 
-let getRandomValues;
 const rnds8 = new Uint8Array(16);
 
 function rng() {
-  if (!getRandomValues) {
-    if (typeof crypto === 'undefined' || !crypto.getRandomValues) {
-      throw new Error(
-        'crypto.getRandomValues() not supported. See https://github.com/uuidjs/uuid#getrandomvalues-not-supported'
-      );
-    }
-    getRandomValues = crypto.getRandomValues.bind(crypto);
-  }
-  return getRandomValues(rnds8);
+  return randomFillSync(rnds8);
 }
 
 const state = {};
